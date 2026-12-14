@@ -100,23 +100,33 @@ function sessionFrom(data) {
 
 async function authRequest(path, body) {
   const cfg = getConfig();
-  const res = await fetch(`${cfg.url}/auth/v1/${path}`, {
-    method: 'POST',
-    headers: { apikey: cfg.key, 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
+  let res;
+  try {
+    res = await fetch(`${cfg.url}/auth/v1/${path}`, {
+      method: 'POST',
+      headers: { apikey: cfg.key, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+  } catch {
+    throw new Error(navigator.onLine === false
+      ? 'No tienes conexión a internet. Conéctate y vuelve a intentarlo.'
+      : 'No se pudo conectar con la base de datos. Revisa en Supabase que el proyecto esté activo (no en pausa) y vuelve a intentarlo.');
+  }
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(translateAuthError(data));
+  if (!res.ok) throw new Error(translateAuthError(data, res.status));
   return data;
 }
 
-function translateAuthError(data) {
+function translateAuthError(data, status) {
   const msg = (data.error_description || data.msg || data.message || data.error || '').toLowerCase();
-  if (msg.includes('invalid login')) return 'Correo o contraseña incorrectos.';
+  if (status === 429 || msg.includes('rate limit')) return 'Demasiados intentos seguidos. Espera unos minutos y vuelve a intentarlo.';
+  if (msg.includes('signups not allowed') || msg.includes('signup is disabled')) return 'La creación de cuentas está desactivada en Supabase.';
+  if (msg.includes('invalid login')) return 'Correo o contraseña incorrectos. Si aún no tienes cuenta, toca «Crear cuenta».';
   if (msg.includes('already registered') || msg.includes('already been registered')) return 'Ya existe una cuenta con este correo. Inicia sesión.';
   if (msg.includes('password')) return 'La contraseña debe tener al menos 6 caracteres.';
   if (msg.includes('not confirmed')) return 'Confirma tu correo (revisa tu bandeja de entrada) y vuelve a intentarlo.';
   if (msg.includes('email')) return 'Revisa el correo electrónico.';
+  if (status >= 500 || status === 0) return 'La base de datos no responde. Revisa en Supabase que el proyecto esté activo (no en pausa).';
   return 'No fue posible conectarse. Inténtalo de nuevo.';
 }
 
