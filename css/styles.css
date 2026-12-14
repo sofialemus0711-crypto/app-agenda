@@ -302,6 +302,26 @@ a { color: inherit; text-decoration: none; }
 }
 .quick-add input::placeholder { color: var(--ink-3); }
 .quick-add .btn { min-height: 46px; }
+.week-select {
+  flex: none; min-width: 0; max-width: 230px; border: 0; border-left: 1px solid var(--line); background: transparent;
+  padding: 0 14px; font-size: 14px; color: var(--ink-2, var(--ink)); cursor: pointer; outline: none;
+}
+.week-select:focus-visible { box-shadow: 0 0 0 3px var(--gold-soft); border-radius: 12px; }
+.thing-groups { max-width: 760px; }
+.thing-groups .week-label:first-child { margin-top: 0; }
+.week-label span { letter-spacing: 0.08em; text-transform: none; margin-left: 6px; color: var(--ink-3); font-size: 13px; }
+.week-label.is-late { color: var(--gold); }
+.thing-groups .things + .week-label { margin-top: 26px; }
+.week-choices { display: flex; flex-direction: column; gap: 6px; }
+.week-choice {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 12px; text-align: left;
+  min-height: 50px; padding: 10px 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--white); cursor: pointer;
+}
+.week-choice strong { font-weight: 500; }
+.week-choice span { color: var(--ink-3); font-size: 14px; }
+.week-choice:hover { border-color: var(--gold); }
+.week-choice.is-selected { border-color: var(--gold); background: var(--gold-soft); }
+.sheet-note { margin: 0 0 14px; }
 
 .things { list-style: none; margin: 0; padding: 0; max-width: 760px; background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); }
 .things:empty { display: none; }
@@ -553,8 +573,9 @@ a { color: inherit; text-decoration: none; }
   .event-left { font-size: 12px; padding: 5px 10px; }
 
   /* Cosas sueltas */
-  .quick-add { border-radius: 18px; }
-  .quick-add input { padding: 0 10px; }
+  .quick-add { border-radius: 18px; flex-wrap: wrap; }
+  .quick-add input { padding: 0 10px; flex-basis: 100%; min-height: 46px; }
+  .week-select { flex: 1 1 0; width: 0; max-width: none; padding: 0 12px; border-left: 0; background: var(--ivory, #F7F4EE); border-radius: 12px; min-height: 46px; }
   .quick-add .btn { padding: 0 18px; }
   .thing { min-height: 62px; }
   .thing .check { width: 30px; height: 30px; }

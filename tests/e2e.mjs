@@ -309,6 +309,22 @@ await A.locator('.thing', { hasText: 'Comprar flores' }).locator('button.check')
 ok(await A.locator('.things.is-done .thing', { hasText: 'Comprar flores' }).count() === 1, 'Marcada como hecha (✓, tachada)');
 await A.locator('.thing', { hasText: 'Revisar cotización' }).locator('[data-remove]').click();
 ok(await A.locator('.thing', { hasText: 'Revisar cotización' }).count() === 0, 'Cosa suelta eliminada');
+ok(await A.locator('.week-label').count() === 0, 'Sin semanas asignadas: una sola lista, como antes');
+const weekVal = await A.locator('#thing-week option').nth(1).getAttribute('value');
+await A.selectOption('#thing-week', weekVal);
+await A.fill('#thing-input', 'Entregar informe');
+await A.press('#thing-input', 'Enter');
+ok(await A.locator('.week-label', { hasText: 'Esta semana' }).count() === 1, 'Cosa suelta anotada para esta semana');
+ok(await A.evaluate(() => document.querySelector('#thing-week').value) === weekVal, 'El selector recuerda la semana elegida para seguir anotando');
+ok(await A.locator('.week-label', { hasText: 'Sin fecha' }).count() === 1, 'Las demás quedan en «Sin fecha»');
+await A.locator('.thing', { hasText: 'Llamar a María' }).locator('[data-move]').click();
+await A.locator('.week-choice', { hasText: 'Próxima semana' }).click(); await A.waitForTimeout(250);
+ok(await A.locator('.week-label', { hasText: 'Próxima semana' }).count() === 1, 'Se cambia una cosa suelta a la próxima semana');
+await A.reload(); await A.waitForSelector('.view-things');
+ok(await A.locator('.week-label', { hasText: 'Próxima semana' }).count() === 1 && await A.locator('.week-label', { hasText: 'Esta semana' }).count() === 1, 'Las semanas se conservan al recargar');
+await A.locator('.thing', { hasText: 'Entregar informe' }).locator('[data-move]').click();
+await A.locator('.week-choice', { hasText: 'Sin fecha' }).click(); await A.waitForTimeout(250);
+ok(await A.locator('.week-label', { hasText: 'Esta semana' }).count() === 0, 'Se puede volver a dejar sin fecha');
 await A.screenshot({ path: `${OUT}/t-desktop-things.png` });
 
 // ======================= META =======================
@@ -336,7 +352,7 @@ await A.click('.side-nav [data-nav="cosas"]'); await A.waitForTimeout(200);
 console.log('\nGUARDADO');
 await A.reload();
 await A.waitForSelector('.view-things');
-ok(await A.locator('.thing').count() === 3, 'Tras recargar, las cosas sueltas siguen ahí');
+ok(await A.locator('.thing').count() === 4, 'Tras recargar, las cosas sueltas siguen ahí');
 await A.click('.side-nav [data-nav="semana"]'); await A.waitForTimeout(200);
 ok(await chipIn(A, dayKey(0), 18, 'Pilates').count() === 1 && await chipIn(A, dayKey(0), 18, 'Pilates').evaluate((e) => e.classList.contains('is-done')), 'Tras recargar, actividades y "realizada" se conservan');
 await A.click('.side-nav [data-nav="eventos"]'); await A.waitForTimeout(200);
